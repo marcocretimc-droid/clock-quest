@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orologio">
+<meta name="theme-color" content="#4aa8ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Missione Orologio</title>
+<style>
+:root{
+  --navy:#22305e; --blue:#4aa8ff; --blue2:#2f7fe0; --sky:#dff1ff; --yellow:#ffc93c; --green:#2fbf71;
+  --orange:#ff8a3d; --pink:#ff5d8f; --card:#fff; --muted:#6b7aa6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,-apple-system,sans-serif;
+  color:var(--navy);background:linear-gradient(180deg,#bfe3ff 0%,#e9f6ff 55%,#fff7df 100%) fixed;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+#app{max-width:1100px;margin:0 auto;min-height:100%;
+  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.card{background:var(--card);border-radius:26px;box-shadow:0 6px 0 rgba(34,48,94,.10),0 10px 30px rgba(34,48,94,.08)}
+.btn{background:var(--blue);color:#fff;font-weight:800;border-radius:20px;padding:16px 26px;font-size:22px;box-shadow:0 6px 0 var(--blue2);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--blue2)}
+.btn.green{background:var(--green);box-shadow:0 6px 0 #1f9657}
+.btn.yellow{background:var(--yellow);color:var(--navy);box-shadow:0 6px 0 #e0a700}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:0 6px 0 rgba(34,48,94,.15)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.icon{background:#fff;border-radius:16px;width:52px;height:52px;font-size:24px;box-shadow:0 4px 0 rgba(34,48,94,.12);flex:none}
+
+/* ---------- home ---------- */
+.top{display:flex;align-items:center;gap:12px}
+.top h1{font-size:30px;margin:0;flex:1;letter-spacing:.3px}
+.pill{background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(34,48,94,.12)}
+.hero{display:flex;gap:18px;align-items:center;padding:20px 24px;margin-top:16px}
+.hero .owl{width:130px;flex:none}
+.hero .txt{flex:1}
+.hero h2{margin:0 0 6px;font-size:26px}
+.hero p{margin:0 0 14px;font-size:18px;color:var(--muted);font-weight:600}
+.sect{font-size:20px;font-weight:800;margin:26px 4px 12px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:820px){.levels{grid-template-columns:repeat(2,1fr)}}
+.lvl{padding:16px 14px;text-align:center;position:relative;display:block;width:100%}
+.lvl .em{font-size:40px;line-height:1.1}
+.lvl .n{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.lvl .t{font-size:18px;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center}
+.lvl .st{font-size:20px;letter-spacing:2px}
+.lvl .st i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.lvl .pg{height:8px;border-radius:9px;background:#e6ecfa;margin-top:8px;overflow:hidden}
+.lvl .pg b{display:block;height:100%;background:var(--green);border-radius:9px}
+.lvl.locked{opacity:.55}
+.lvl.locked .em{filter:grayscale(1)}
+.lvl:not(.locked):active{transform:translateY(3px)}
+.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:14px;font-weight:600}
+
+/* ---------- quiz ---------- */
+.quiz{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
+.qtop{display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:18px;background:#fff;border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(34,48,94,.08)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:99px;transition:width .4s}
+.count{font-weight:800;font-size:18px;min-width:56px;text-align:right}
+.qbody{flex:1;display:grid;gap:18px;margin-top:18px;align-content:start;padding-bottom:230px}
+@media (orientation:landscape) and (min-width:800px){.qbody{grid-template-columns:1fr 1fr;align-items:center;align-content:center}}
+.prompt{padding:22px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px}
+.ask{font-size:20px;font-weight:800;color:var(--muted)}
+.lab{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.words{font-size:clamp(26px,4.2vw,40px);font-weight:800;line-height:1.2}
+.digi{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:800;font-size:clamp(44px,7vw,72px);background:var(--navy);color:#ffe28a;border-radius:18px;padding:8px 26px;letter-spacing:2px}
+.digi small{font-size:.5em;letter-spacing:0;margin-left:10px;color:#fff}
+.chip{background:var(--sky);border-radius:99px;padding:8px 18px;font-weight:800;font-size:20px}
+.clock{width:min(46vh,300px);height:auto;display:block}
+.cnum{font-size:20px;font-weight:800;fill:var(--navy);text-anchor:middle;dominant-baseline:central;font-family:inherit}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opts.w{grid-template-columns:1fr}
+.opt{background:#fff;border-radius:22px;padding:18px 14px;font-size:clamp(20px,2.6vw,26px);font-weight:800;box-shadow:0 6px 0 rgba(34,48,94,.14);min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .08s}
+.opt:active{transform:translateY(4px)}
+.opt.d{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:clamp(26px,3.6vw,36px)}
+.opt .clock{width:min(22vh,170px)}
+.opt.right{background:#d9f7e6;box-shadow:0 6px 0 var(--green);outline:4px solid var(--green)}
+.opt.wrong{background:#ffe3ea;box-shadow:0 6px 0 var(--pink);outline:4px solid var(--pink)}
+.setwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.setwrap .clock{width:min(52vh,380px);touch-action:none;cursor:grab}
+.tip{font-size:16px;font-weight:700;color:var(--muted);text-align:center}
+.pad{display:flex;flex-direction:column;align-items:center;gap:14px}
+.slots{display:flex;align-items:center;gap:8px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:800;font-size:46px}
+.slot{background:#fff;border-radius:16px;min-width:96px;height:76px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 4px #d6e0f7}
+.slot.on{box-shadow:inset 0 0 0 4px var(--blue)}
+.ap{display:flex;flex-direction:column;gap:6px;margin-left:8px}
+.ap button{font-size:18px;font-weight:800;background:#fff;border-radius:12px;padding:6px 14px;box-shadow:inset 0 0 0 3px #d6e0f7}
+.ap button.on{background:var(--blue);color:#fff;box-shadow:none}
+.keys{display:grid;grid-template-columns:repeat(3,84px);gap:10px}
+.keys button{height:64px;border-radius:18px;background:#fff;font-size:28px;font-weight:800;box-shadow:0 5px 0 rgba(34,48,94,.14)}
+.keys button:active{transform:translateY(3px)}
+
+/* feedback sheet */
+#fb{position:fixed;left:0;right:0;bottom:0;transform:translateY(110%);transition:transform .25s;z-index:5;
+  padding:18px calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 22px);border-radius:28px 28px 0 0}
+#fb.show{transform:none}
+#fb.ok{background:#d9f7e6}
+#fb.no{background:#fff0d9;box-shadow:0 -8px 30px rgba(34,48,94,.18)}
+.fbin{max-width:1000px;margin:0 auto;display:flex;gap:18px;align-items:center}
+.fbin .owl{width:84px;flex:none}
+.fbin h3{margin:0 0 4px;font-size:26px}
+.fbin p{margin:2px 0;font-size:18px;font-weight:700}
+.fbin .x{flex:1}
+.four{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:8px;margin-top:10px;align-items:center}
+.four>div{background:#fff;border-radius:14px;padding:8px 10px;text-align:center;font-weight:800;font-size:17px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.four small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.four .clock{width:74px}
+@media (max-width:700px){.four{grid-template-columns:1fr 1fr}}
+
+/* intro + results */
+.center{min-height:calc(100dvh - 40px);display:flex;align-items:center;justify-content:center}
+.panel{padding:28px;max-width:760px;width:100%;text-align:center}
+.panel .owl{width:120px;margin:0 auto}
+.panel h2{font-size:32px;margin:8px 0}
+.panel li,.panel p{font-size:21px;font-weight:700;line-height:1.4}
+.panel ul{text-align:left;display:inline-block;margin:8px 0 6px;padding-left:26px}
+.panel b{color:var(--blue2)}
+.bigstars{font-size:64px;letter-spacing:8px;margin:6px 0}
+.bigstars i{font-style:normal;opacity:.2;filter:grayscale(1)}
+.bigstars span{display:inline-block;animation:pop .5s both}
+.bigstars span:nth-child(2){animation-delay:.25s}.bigstars span:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.conf{position:fixed;top:-40px;font-size:28px;animation:fall linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const app=document.getElementById('app');
+
+/* ================= time formats ================= */
+const ONES=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici','diciassette','diciotto','diciannove'];
+const TENS=['','','venti','trenta','quaranta','cinquanta'];
+const numW=n=>{if(n<20)return ONES[n];const t=TENS[Math.floor(n/10)],u=n%10;return !u?t:(u===1||u===8?t.slice(0,-1):t)+(u===3?'tré':ONES[u])};
+const part=h=>h<5?{t:'di notte',i:'🌙'}:h<12?{t:'del mattino',i:'☀️'}:h<18?{t:'del pomeriggio',i:'🌤️'}:{t:'di sera',i:'🌆'};
+// "meno" (mancano ... all'ora dopo) si usa solo per i multipli di 5 dopo la mezza
+function words({h,m}){
+  const to=m>30&&m%5===0, hh=to?(h+1)%24:h, special=hh===0||hh===12;
+  const base=hh===0?'mezzanotte':hh===12?'mezzogiorno':hh%12===1?"l'una":'le '+numW(hh%12);
+  const mins=m===0?'':to?(m===45?' meno un quarto':' meno '+numW(60-m)):m===15?' e un quarto':m===30?' e mezza':m===1?' e un minuto':' e '+numW(m);
+  return base+mins+(special?'':' '+part(hh).t);
+}
+const d24=({h,m})=>`${pad2(h)}:${pad2(m)}`;
+const d12=({h,m})=>`${h%12||12}:${pad2(m)} ${h<12?'a.m.':'p.m.'}`;
+const d12html=t=>`${t.h%12||12}:${pad2(t.m)}<small>${t.h<12?'a.m.':'p.m.'}</small>`;
+function clockSVG(h,m,cls=''){
+  let s=`<svg class="clock ${cls}" viewBox="-110 -110 220 220"><circle r="104" fill="#fff" stroke="#22305e" stroke-width="6"/>`;
+  for(let i=0;i<60;i++){const b=i%5===0;s+=`<line y1="-100" y2="${b?-87:-94}" stroke="#22305e" stroke-width="${b?3.5:1.3}" transform="rotate(${i*6})"/>`}
+  for(let n=1;n<=12;n++){const a=n*Math.PI/6;s+=`<text class="cnum" x="${(70*Math.sin(a)).toFixed(1)}" y="${(-70*Math.cos(a)).toFixed(1)}">${n}</text>`}
+  s+=`<g class="hh" transform="rotate(${((h%12)+m/60)*30})"><line y1="10" y2="-48" stroke="#22305e" stroke-width="9" stroke-linecap="round"/></g>`;
+  s+=`<g class="mh" transform="rotate(${m*6})"><line y1="12" y2="-82" stroke="#ff5d8f" stroke-width="5.5" stroke-linecap="round"/></g>`;
+  return s+`<circle r="7" fill="#22305e"/><circle r="2.5" fill="#fff"/></svg>`;
+}
+function owl(mood='ok'){
+  const eye=(x)=>mood==='happy'
+    ?`<circle cx="${x}" cy="-12" r="19" fill="#fff"/><path d="M${x-10} -9 q10 -13 20 0" fill="none" stroke="#22305e" stroke-width="4.5" stroke-linecap="round"/>`
+    :`<circle cx="${x}" cy="-12" r="19" fill="#fff"/><circle cx="${x+(mood==='oops'?0:2)}" cy="${mood==='oops'?-6:-12}" r="8" fill="#22305e"/><circle cx="${x+4}" cy="${mood==='oops'?-9:-15}" r="2.6" fill="#fff"/>`;
+  return `<svg class="owl" viewBox="-60 -62 120 124">
+  <path d="M-38 -44 l8 -16 l14 14z M38 -44 l-8 -16 l-14 14z" fill="#7a4fd6"/>
+  <ellipse rx="46" ry="52" cy="4" fill="#8f63f0"/><ellipse rx="27" ry="27" cy="26" fill="#efe6ff"/>
+  <path d="M-46 6 q-12 18 2 34z M46 6 q12 18 -2 34z" fill="#7a4fd6"/>
+  ${eye(-19)}${eye(19)}
+  <path d="M-7 2 h14 l-7 11z" fill="#ffc93c"/>
+  ${mood==='happy'?'<path d="M-30 14 q4 4 8 0 M22 14 q4 4 8 0" stroke="#ff9cbb" stroke-width="4" fill="none" stroke-linecap="round"/>':''}
+  <path d="M-16 56 h10 M6 56 h10" stroke="#ffc93c" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+
+/* ================= levels & cards ================= */
+const LEVELS=[null,
+ {t:'Ore in punto',em:'🕖'},{t:'a.m. e p.m.',em:'🌗'},{t:'Orologio a 24 ore',em:'🔢'},{t:'Mezza e quarti',em:'🍕'},
+ {t:'Mezzogiorno e mezzanotte',em:'🌞'},{t:'Di cinque in cinque',em:'🖐️'},{t:'Ogni minuto',em:'⏱️'},{t:'Maestro del tempo',em:'🏆'}];
+const AMH=()=>R(1,11), PMH=()=>R(13,23), ANYH=()=>Math.random()<.5?AMH():PMH();
+const CARDS=[];
+const add=(lvl,key,pairs,gen)=>CARDS.push({id:`L${lvl}.${key}`,lvl,pairs,gen});
+// L1 whole hours, morning
+[['A','D12'],['D12','A'],['W','A'],['A','W'],['W','D12']].forEach(p=>add(1,p.join(''),[p],()=>({h:AMH(),m:0})));
+// L2 a.m./p.m. whole hours
+[['am',AMH],['aft',()=>R(13,17)],['eve',()=>R(18,23)]].forEach(([k,g])=>{
+  add(2,k+'WD12',[['W','D12']],()=>({h:g(),m:0})); add(2,k+'D12W',[['D12','W']],()=>({h:g(),m:0}));});
+add(2,'amAD12',[['A','D12']],()=>({h:AMH(),m:0})); add(2,'pmAD12',[['A','D12']],()=>({h:PMH(),m:0})); add(2,'pmAW',[['A','W']],()=>({h:PMH(),m:0}));
+// L3 24-hour clock: one fact card per p.m. hour + general ones
+for(let h=13;h<=23;h++)add(3,'h'+h,[['D24','D12'],['D12','D24']],()=>({h,m:0}));
+add(3,'amD12D24',[['D12','D24']],()=>({h:AMH(),m:0})); add(3,'amD24D12',[['D24','D12']],()=>({h:AMH(),m:0}));
+add(3,'pmWD24',[['W','D24']],()=>({h:PMH(),m:0})); add(3,'pmD24W',[['D24','W']],()=>({h:PMH(),m:0})); add(3,'pmAD24',[['A','D24']],()=>({h:PMH(),m:0}));
+// L4 half past, quarter past, quarter to
+[15,30,45].forEach(m=>[['A','W'],['W','A'],['W','D24'],['D24','W'],['D12','A']].forEach(p=>add(4,m+p.join(''),[p],()=>({h:ANYH(),m}))));
+// L5 midday & midnight
+[['W','D24'],['W','D12'],['D12','W'],['D24','W']].forEach(p=>{add(5,'noon'+p.join(''),[p],()=>({h:12,m:0}));add(5,'night'+p.join(''),[p],()=>({h:0,m:0}));});
+const Q5=()=>pick([5,10,15,20,30,40,45,50]);
+add(5,'12D24D12',[['D24','D12']],()=>({h:12,m:Q5()})); add(5,'12D12D24',[['D12','D24']],()=>({h:12,m:Q5()}));
+add(5,'00D24D12',[['D24','D12']],()=>({h:0,m:Q5()})); add(5,'00D12D24',[['D12','D24']],()=>({h:0,m:Q5()}));
+// L6 five-minute steps, L7 every minute
+const P6=[['A','W'],['W','A'],['W','D24'],['D12','W'],['A','D12'],['D24','A']];
+const odd=(a,b)=>{let m;do{m=R(a,b)}while(m%5===0);return m};
+P6.forEach(p=>{add(6,'past'+p.join(''),[p],()=>({h:ANYH(),m:pick([5,10,20,25])}));add(6,'to'+p.join(''),[p],()=>({h:ANYH(),m:pick([35,40,50,55])}));});
+P6.forEach(p=>{add(7,'past'+p.join(''),[p],()=>({h:ANYH(),m:odd(1,29)}));add(7,'to'+p.join(''),[p],()=>({h:ANYH(),m:odd(31,59)}));});
+// L8 everything mixed
+const anyT=()=>{const x=Math.random();if(x<.08)return{h:pick([0,12]),m:0};const h=R(0,23);return{h,m:x<.2?0:x<.4?pick([15,30,45]):x<.65?R(1,11)*5:R(1,59)}};
+['W','D24','D12','A'].forEach(a=>['W','D24','D12','A'].forEach(b=>{if(a!==b)add(8,a+b,[[a,b]],anyT)}));
+
+const INTRO={
+ 1:{lines:["La <b>lancetta corta</b> indica l'<b>ora</b>.","Quando la <b>lancetta lunga</b> è sul 12, è l'<b>ora in punto</b>."],ex:{h:7,m:0}},
+ 2:{lines:["<b>a.m.</b> = da mezzanotte a mezzogiorno (notte e mattino).","<b>p.m.</b> = da mezzogiorno a mezzanotte (pomeriggio e sera)."],ex:{h:19,m:0}},
+ 3:{lines:["L'orologio a 24 ore non si ferma a 12: continua a contare 13, 14, 15 …","<b>p.m.</b> → aggiungi 12 all'ora: 7 p.m. → 7 + 12 = <b>19:00</b>","<b>a.m.</b> → l'ora resta uguale: 11 a.m. → <b>11:00</b>"],ex:{h:15,m:0}},
+ 4:{lines:["<b>E un quarto</b> = 15 minuti dopo l'ora.","<b>E mezza</b> = 30 minuti dopo l'ora.","<b>Meno un quarto</b> = mancano 15 minuti all'ora <b>dopo</b> (:45)."],ex:{h:14,m:15}},
+ 5:{lines:["<b>Mezzogiorno</b> è la metà del giorno: <b>12:00</b> = <b>12:00 p.m.</b>","<b>Mezzanotte</b> è la metà della notte: <b>00:00</b> = <b>12:00 a.m.</b>"],ex:{h:12,m:0}},
+ 6:{lines:["Per la lancetta lunga ogni numero vale <b>5 minuti</b>: 1 → 5, 2 → 10, 4 → 20, 8 → 40 …","Fino alla mezza diciamo <b>e</b> (le sei e venti). Dopo la mezza diciamo <b>meno</b>: quanto manca all'ora dopo (le sette meno venti = 6:40)."],ex:{h:18,m:40}},
+ 7:{lines:["Conta le lineette piccole per i singoli minuti.","La lancetta corta è <b>dopo</b> il 7 ma non ancora sull'8: l'ora è ancora 7, cioè <b>le sette e cinquantatré</b>."],ex:{h:19,m:53}},
+ 8:{lines:["Tutto insieme! Parole, 24 ore, 12 ore e orologio con le lancette.","Pensa con calma: mattino o sera? «e» oppure «meno»?"],ex:{h:21,m:35}}
+};
+
+/* ================= state ================= */
+const KEY='clockquest.v1', INT=[0,1,2,4,7,15,30,60], NEW_PER_DAY=8;
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!S||S.v!==1)S={v:1,cards:{},stars:0,intro:{},daily:{day:0,done:false,nu:0},sound:true};
+  if(S.daily.day!==today())S.daily={day:today(),done:false,nu:0};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=c=>S.cards[c.id]||(S.cards[c.id]={box:0,due:0,learned:false});
+const lvlCards=l=>CARDS.filter(c=>c.lvl===l);
+const lvlLearned=l=>lvlCards(l).filter(c=>st(c).learned).length;
+const unlocked=l=>l===1||lvlLearned(l-1)===lvlCards(l-1).length;
+function lvlStars(l){const cs=lvlCards(l);if(!cs.every(c=>st(c).learned))return 0;
+  return cs.every(c=>st(c).box>=5)?3:cs.every(c=>st(c).box>=3)?2:1}
+const topLevel=()=>{let l=1;while(l<8&&unlocked(l+1))l++;return l};
+
+/* ================= sound ================= */
+let AC;
+function tone(f,d,when=0,type='sine',v=.14){if(!S.sound)return;try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+const sOk=()=>{tone(660,.12);tone(990,.22,.1)}, sNo=()=>{tone(220,.25,0,'triangle')}, sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13));
+
+/* ================= home ================= */
+function dailyQueue(){
+  const t=today();
+  const due=shuffle(CARDS.filter(c=>st(c).learned&&st(c).due<=t)).slice(0,16);
+  const nu=CARDS.filter(c=>!st(c).learned&&unlocked(c.lvl)).slice(0,Math.max(0,NEW_PER_DAY-S.daily.nu));
+  return {due,nu};
+}
+function home(){
+  load();Q=null;
+  const {due,nu}=dailyQueue(), n=due.length+nu.length;
+  let hero;
+  if(n&&!S.daily.done)hero=`<h2>Pronto per l'allenamento di oggi?</h2><p>${n} domande · circa ${Math.max(2,Math.round(n/3))} minuti</p><button class="btn green" data-act="daily">▶ Inizia</button>`;
+  else if(n)hero=`<h2>Bravo, per oggi hai finito!</h2><p>Ne vuoi ancora? Ci sono altre ${n} domande pronte.</p><button class="btn" data-act="daily">▶ Giro bonus</button>`;
+  else hero=`<h2>${S.daily.done?"Allenamento di oggi completato!":'Niente da ripassare adesso!'}</h2><p>Torna domani, oppure gioca un livello qui sotto per allenarti ancora.</p>`;
+  let lv='';
+  for(let l=1;l<=8;l++){const u=unlocked(l),tot=lvlCards(l).length,k=lvlLearned(l),s=lvlStars(l);
+    lv+=`<button class="card lvl ${u?'':'locked'}" data-act="level" data-l="${l}">
+      <div class="em">${u?LEVELS[l].em:'🔒'}</div><div class="n">Livello ${l}</div><div class="t">${LEVELS[l].t}</div>
+      <div class="st">${'⭐'.repeat(s)}<i>${'⭐'.repeat(3-s)}</i></div><div class="pg"><b style="width:${k/tot*100}%"></b></div></button>`;}
+  app.innerHTML=`<div class="top"><h1>🕰️ Missione Orologio</h1><div class="pill">⭐ ${S.stars}</div>
+    <button class="icon" data-act="sound">${S.sound?'🔊':'🔇'}</button><button class="icon" data-act="reset">⚙️</button></div>
+    <div class="card hero">${owl(S.daily.done?'happy':'ok')}<div class="txt">${hero}</div></div>
+    <div class="sect">Livelli — tocca per allenarti</div><div class="levels">${lv}</div>
+    <div class="foot">Il segreto è un po\u2019 ogni giorno: le domande che sai tornano più tardi, quelle difficili tornano prima.</div>`;
+}
+
+/* ================= session ================= */
+let Q=null;
+function makeQ(card,tries=0){
+  const s=st(card), pair=pick(card.pairs);let t,i=0;
+  do{t=card.gen()}while(Q&&Q.lastKey===d24(t)&&++i<8);
+  const to=pair[1];
+  let mode='mc';
+  if(tries<2){if(to==='A'&&s.box>=1)mode='set';if((to==='D24'||to==='D12')&&s.box>=2)mode='pad';}
+  return {card,pair,t,mode,tries};
+}
+function start(mode,cards,lvl){
+  if(!cards.length)return home();
+  Q={mode,lvl,queue:[],total:cards.length,done:0,fr:0,ft:0,locked:false,top:topLevel(),lastKey:''};
+  Q.queue=cards.map(c=>makeQ(c));
+  next();
+}
+function startDaily(){const {due,nu}=dailyQueue();start('daily',due.concat(nu))}
+function startLevel(l){
+  if(!unlocked(l)){const e=document.querySelector(`[data-l="${l}"]`);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');sNo();return}
+  const t=today(),cs=lvlCards(l);
+  const fresh=cs.filter(c=>!st(c).learned), due=shuffle(cs.filter(c=>st(c).learned&&st(c).due<=t));
+  const rest=shuffle(cs.filter(c=>st(c).learned&&st(c).due>t)).sort((a,b)=>st(a).box-st(b).box);
+  start('level',fresh.concat(due,rest).slice(0,10),l);
+}
+function next(){
+  Q.locked=false;
+  if(!Q.queue.length)return results();
+  Q.cur=Q.queue.shift();Q.lastKey=d24(Q.cur.t);
+  const l=Q.cur.card.lvl;
+  if(!S.intro[l])return intro(l);
+  renderQ();
+}
+function intro(l){
+  const I=INTRO[l];
+  app.innerHTML=`<div class="center"><div class="card panel">${owl('ok')}<div class="lab">Livello ${l}</div><h2>${LEVELS[l].em} ${LEVELS[l].t}</h2>
+    <ul>${I.lines.map(x=>`<li>${x}</li>`).join('')}</ul>${four(I.ex)}
+    <div class="row"><button class="btn green" data-act="introok" data-l="${l}">Andiamo! →</button></div></div></div>`;
+}
+const four=t=>`<div class="four"><div><small>In parole</small>${words(t)}</div><div><small>24 ore</small>${d24(t)}</div><div><small>12 ore</small>${d12(t)}</div><div>${clockSVG(t.h,t.m)}</div></div>`;
+
+function show(rep,t){
+  if(rep==='W')return `<div class="lab">Ora in parole</div><div class="words">${words(t)}</div>`;
+  if(rep==='D24')return `<div class="lab">Orologio a 24 ore</div><div class="digi">${d24(t)}</div>`;
+  if(rep==='D12')return `<div class="lab">Orologio a 12 ore</div><div class="digi">${d12html(t)}</div>`;
+  const p=part(t.h);return `${clockSVG(t.h,t.m)}<div class="chip">${p.i} ${p.t}</div>`;
+}
+const ASK={W:'Come si dice questa ora?',D24:'Che ora è sull\u2019orologio a 24 ore?',D12:'Che ora è sull\u2019orologio a 12 ore?',A:'Quale orologio segna questa ora?'};
+const keyOf=(rep,t)=>rep==='A'?`${t.h%12}:${t.m}`:d24(t);
+function distractors(t,from,to){
+  const {h,m}=t,H=x=>(x+24)%24,c=[];
+  c.push({h:H(h+12),m});
+  if(m>0)c.push({h,m:60-m},{h:H(h+1),m},{h:H(h-1),m});
+  if(m%5===0&&(to==='A'||m>0)){const sh=(m/5)||12;c.push({h:h<12?sh%12:(sh%12)+12,m:(h%12)*5})}
+  const more=shuffle([{h:H(h+1),m},{h:H(h-1),m},{h:H(h+2),m},{h:H(h+13),m},{h:H(h+11),m},
+    {h,m:(m+5)%60},{h,m:(m+55)%60},{h,m:(m+15)%60},{h,m:(m+30)%60}].concat(m%5?[{h,m:(m+1)%60},{h,m:(m+59)%60},{h,m:Math.round(m/5)*5%60}]:[]));
+  const lowLevel=Q.cur.card.lvl<=3&&to!=='A';
+  const pool=c.slice(0,1).concat(shuffle(c.slice(1)),more).filter(x=>!(lowLevel&&x.m!==0));
+  const seen=new Set([keyOf(to,t)]),out=[];
+  for(const x of pool){const k=keyOf(to,x);if(!seen.has(k)){seen.add(k);out.push(x)}if(out.length===3)break}
+  while(out.length<3){const x={h:R(0,23),m:lowLevel?0:R(0,11)*5},k=keyOf(to,x);if(!seen.has(k)){seen.add(k);out.push(x)}}
+  return out;
+}
+function renderQ(){
+  const q=Q.cur,[from,to]=q.pair,t=q.t;let ans='',ask=ASK[to];
+  if(q.mode==='mc'){
+    q.opts=shuffle([t].concat(distractors(t,from,to)));
+    ans=`<div class="opts ${to==='W'?'w':''}">`+q.opts.map((o,i)=>`<button class="opt ${to==='W'?'':to==='A'?'a':'d'}" data-act="opt" data-i="${i}">${to==='W'?words(o):to==='D24'?d24(o):to==='D12'?d12(o):clockSVG(o.h,o.m)}</button>`).join('')+'</div>';
+  }else if(q.mode==='set'){
+    ask='Sposta le lancette per segnare questa ora!';
+    q.set=(t.h%12===10&&t.m===10)?{h:2,m:0}:{h:10,m:10};
+    q.step=(q.card.lvl>=7||t.m%5)?1:5;
+    ans=`<div class="setwrap">${clockSVG(q.set.h,q.set.m,'setc')}<div class="tip">Trascina la <span style="color:var(--pink)">lancetta lunga</span> per i minuti e quella corta per le ore</div><button class="btn green" data-act="checkset">Controlla ✓</button></div>`;
+  }else{
+    ask=to==='D24'?'Scrivi l\u2019ora a 24 ore!':'Scrivi l\u2019ora a 12 ore!';
+    q.pad={hh:'',mm:'',f:'hh',ap:''};
+    ans=`<div class="pad"><div id="slots"></div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-act="key" data-k="${d}">${d}</button>`).join('')}<span></span><button data-act="key" data-k="0">0</button><button data-act="key" data-k="x">⌫</button></div><button class="btn green" id="chk" data-act="checkpad" disabled>Controlla ✓</button></div>`;
+  }
+  app.innerHTML=`<div class="quiz"><div class="qtop"><button class="icon" data-act="quit">✕</button><div class="bar"><i style="width:${Q.done/Q.total*100}%"></i></div><div class="count">${Math.min(Q.done+1,Q.total)}/${Q.total}</div></div>
+    <div class="qbody"><div class="card prompt">${show(from,t)}<div class="ask">${ask}</div></div><div class="answer">${ans}</div></div><div id="fb"></div></div>`;
+  if(q.mode==='pad')drawPad();
+  if(q.mode==='set')bindSet();
+}
+/* --- keypad --- */
+function drawPad(){
+  const q=Q.cur,p=q.pad,is12=q.pair[1]==='D12';
+  document.getElementById('slots').innerHTML=`<div class="slots"><div class="slot ${p.f==='hh'?'on':''}" data-act="field" data-f="hh">${p.hh||'&nbsp;'}</div>:<div class="slot ${p.f==='mm'?'on':''}" data-act="field" data-f="mm">${p.mm||'&nbsp;'}</div>
+    ${is12?`<div class="ap"><button class="${p.ap==='am'?'on':''}" data-act="ap" data-v="am">a.m.</button><button class="${p.ap==='pm'?'on':''}" data-act="ap" data-v="pm">p.m.</button></div>`:''}</div>`;
+  document.getElementById('chk').disabled=!(p.hh.length&&p.mm.length===2&&(!is12||p.ap));
+}
+function key(k){
+  const q=Q.cur,p=q.pad,is12=q.pair[1]==='D12',max=is12?12:23;
+  if(k==='x'){if(p.f==='mm'&&p.mm)p.mm=p.mm.slice(0,-1);else{p.f='hh';p.hh=p.hh.slice(0,-1)}}
+  else if(p.f==='hh'&&p.hh.length<2&&+(p.hh+k)<=max){p.hh+=k;if(p.hh.length===2||(is12&&+p.hh>1))p.f='mm'}
+  else{
+    if(p.f==='hh'){if(!p.hh.length)return;p.f='mm'}
+    if(p.mm.length<2&&!(p.mm.length===0&&+k>5))p.mm+=k;
+  }
+  drawPad();
+}
+/* --- draggable clock --- */
+function bindSet(){
+  const q=Q.cur,svg=document.querySelector('.setc'),hh=svg.querySelector('.hh'),mh=svg.querySelector('.mh');let drag=null;
+  const draw=()=>{hh.setAttribute('transform',`rotate(${(q.set.h+q.set.m/60)*30})`);mh.setAttribute('transform',`rotate(${q.set.m*6})`)};
+  const pos=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    return {a:(Math.atan2(x,-y)*180/Math.PI+360)%360,d:Math.hypot(x,y)/(r.width/2)}};
+  const diff=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+  const move=e=>{const {a}=pos(e);
+    if(drag==='m'){let m=Math.round(a/6/q.step)*q.step%60;const o=q.set.m;
+      if(o>=45&&m<=15)q.set.h=(q.set.h+1)%12;else if(o<=15&&m>=45)q.set.h=(q.set.h+11)%12;q.set.m=m}
+    else q.set.h=((Math.round(a/30-q.set.m/60)%12)+12)%12;
+    draw()};
+  svg.addEventListener('pointerdown',e=>{if(Q.locked)return;const {a,d}=pos(e);
+    const dm=diff(a,q.set.m*6),dh=diff(a,(q.set.h+q.set.m/60)*30);
+    drag=(dh<dm||(d<.5&&dh<30))?'h':'m';svg.setPointerCapture(e.pointerId);move(e);e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(drag&&!Q.locked)move(e)});
+  const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+/* --- grading --- */
+function grade(card,ok,first){
+  const s=st(card),t=today();
+  if(first){
+    if(Q.mode==='daily'&&!s.learned)S.daily.nu++;
+    if(ok){if(!s.learned){s.learned=true;s.box=1;s.due=t+1}else if(s.due<=t){s.box=Math.min(7,s.box+1);s.due=t+INT[s.box]}}
+    else{s.box=Math.max(1,s.box-2);s.due=t+1}
+  }else if(ok){s.learned=true}
+  save();
+}
+function explain(q){
+  const [from,to]=q.pair,{h,m}=q.t,L=[],h12=h%12||12;
+  if(to==='D24'||from==='D24'){
+    if(h===0)L.push("L'ora di mezzanotte è <b>00</b> nell'orologio a 24 ore (12 a.m.).");
+    else if(h===12)L.push("L'ora di mezzogiorno è <b>12</b> nell'orologio a 24 ore (12 p.m.).");
+    else if(h<12)L.push(`Prima di mezzogiorno (a.m.) l'ora resta uguale: ${h12} a.m. → <b>${pad2(h)}</b>. Non aggiungere 12!`);
+    else L.push(`Dopo mezzogiorno (p.m.) aggiungi 12 all'ora: ${h12} + 12 = <b>${h}</b>.`);
+  }else if(to==='D12'||from==='D12'||from==='A'){
+    if(m===0&&h===12)L.push('Mezzogiorno è <b>12:00 p.m.</b>');
+    else if(m===0&&h===0)L.push('Mezzanotte è <b>12:00 a.m.</b>');
+    else L.push(h<12?'Da mezzanotte a mezzogiorno è <b>a.m.</b>':'Da mezzogiorno a mezzanotte è <b>p.m.</b>');
+  }
+  if(to==='W'||from==='W'){
+    if(m===15)L.push("<b>E un quarto</b> = 15 minuti dopo l'ora.");
+    else if(m===30)L.push("<b>E mezza</b> = 30 minuti dopo l'ora.");
+    else if(m===45)L.push(`<b>Meno un quarto</b> = mancano 15 minuti all'ora dopo: i minuti sono <b>:45</b> e l'ora è ancora ${h12}.`);
+    else if(m>30&&m%5===0)L.push(`<b>meno</b> = minuti che mancano all'ora dopo: 60 − ${60-m} = <b>${m}</b> minuti, e l'ora è ancora ${h12}.`);
+    else if(m>0)L.push(`Dopo <b>e</b> si dicono i minuti passati: ${h12}:${pad2(m)}.`);
+  }
+  if((to==='A'||from==='A')&&L.length<2){
+    L.push(m===0?"La lancetta corta indica l'ora. All'ora in punto la lancetta lunga è sul 12.":`La lancetta corta indica l'ora, quella lunga i minuti${m%5===0?`: è sul ${m/5}, e ${m/5} × 5 = ${m}`:''}.`);
+  }
+  return L.slice(0,2);
+}
+function answer(ok){
+  if(Q.locked)return;Q.locked=true;
+  const q=Q.cur,first=q.tries===0;q.tries++;
+  if(first){Q.ft++;if(ok)Q.fr++}
+  grade(q.card,ok,first);
+  const fb=document.getElementById('fb');
+  if(ok){Q.done++;sOk();
+    fb.className='show ok';fb.innerHTML=`<div class="fbin">${owl('happy')}<div class="x"><h3>${pick(['Bravo!','Giusto!','Ottimo!','Fantastico!','Esatto!','Super!'])} 🎉</h3></div></div>`;
+    document.querySelector('.bar i').style.width=Q.done/Q.total*100+'%';
+    setTimeout(()=>{if(Q&&Q.cur===q)next()},1100);
+  }else{sNo();
+    if(q.tries<3)Q.queue.splice(Math.min(3,Q.queue.length),0,makeQ(q.card,q.tries));else Q.done++;
+    fb.className='show no';fb.innerHTML=`<div class="fbin">${owl('oops')}<div class="x"><h3>Non proprio — guarda:</h3>${explain(q).map(x=>`<p>${x}</p>`).join('')}${four(q.t)}</div><button class="btn" data-act="next">Ho capito →</button></div>`;
+  }
+}
+function results(){
+  const acc=Q.ft?Q.fr/Q.ft:1,n=acc>=.9?3:acc>=.7?2:1;
+  S.stars+=n;if(Q.mode==='daily')S.daily.done=true;save();
+  const nt=topLevel(),un=nt>Q.top?`<p>🔓 Nuovo livello sbloccato: <b>${LEVELS[nt].t}</b>!</p>`:'';
+  const msg=n===3?'Lavoro fantastico!':n===2?'Ben fatto!':'Bel tentativo: con l\u2019allenamento si migliora!';
+  const lvl=Q.lvl,mode=Q.mode;Q=null;
+  app.innerHTML=`<div class="center"><div class="card panel">${owl('happy')}<h2>${msg}</h2>
+    <div class="bigstars">${'<span>⭐</span>'.repeat(n)}<i>${'⭐'.repeat(3-n)}</i></div>
+    <p>Hai risposto bene al primo colpo nel ${Math.round(acc*100)}% delle domande.</p>${un}
+    <p style="color:var(--muted)">${mode==='daily'?'Torna domani per il prossimo allenamento!':'Le domande difficili torneranno nell\u2019allenamento di ogni giorno.'}</p>
+    <div class="row">${mode==='level'?`<button class="btn ghost" data-act="level" data-l="${lvl}">↻ Gioca ancora</button>`:''}<button class="btn green" data-act="home">Home</button></div></div></div>`;
+  sWin();
+  for(let i=0;i<28;i++){const e=document.createElement('div');e.className='conf';e.textContent=pick(['⭐','🎉','✨','🕐','🌟']);
+    e.style.left=R(0,100)+'vw';e.style.animationDuration=(R(18,36)/10)+'s';e.style.animationDelay=(R(0,10)/10)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}
+}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,q=Q&&Q.cur;
+  if(a==='daily')startDaily();
+  else if(a==='level')startLevel(+el.dataset.l);
+  else if(a==='home'||a==='quit')home();
+  else if(a==='sound'){S.sound=!S.sound;save();home();tone(880,.1)}
+  else if(a==='reset'){if(confirm('Per i grandi: cancellare TUTTI i progressi e ricominciare da capo?')){localStorage.removeItem(KEY);home()}}
+  else if(a==='introok'){S.intro[el.dataset.l]=true;save();renderQ()}
+  else if(a==='next')next();
+  else if(a==='opt'){if(Q.locked)return;const o=q.opts[+el.dataset.i],to=q.pair[1],ok=keyOf(to,o)===keyOf(to,q.t);
+    document.querySelectorAll('.opt').forEach((b,i)=>{if(keyOf(to,q.opts[i])===keyOf(to,q.t))b.classList.add('right')});
+    if(!ok)el.classList.add('wrong');answer(ok)}
+  else if(a==='checkset')answer(q.set.h===q.t.h%12&&q.set.m===q.t.m);
+  else if(a==='key'){if(!Q.locked)key(el.dataset.k)}
+  else if(a==='field'){if(!Q.locked){q.pad.f=el.dataset.f;drawPad()}}
+  else if(a==='ap'){if(!Q.locked){q.pad.ap=el.dataset.v;drawPad()}}
+  else if(a==='checkpad'){const p=q.pad,t=q.t,is12=q.pair[1]==='D12';
+    answer(+p.mm===t.m&&(is12?(+p.hh===(t.h%12||12)&&p.ap===(t.h<12?'am':'pm')):+p.hh===t.h))}
+});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+home();
+</script>
+</body>
+</html>

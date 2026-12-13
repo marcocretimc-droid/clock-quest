@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#8f63f0"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#g)"/>
+<circle cx="256" cy="256" r="170" fill="#fff" stroke="#22305e" stroke-width="18"/>
+<g stroke="#22305e" stroke-width="12" stroke-linecap="round">
+<line x1="256" y1="110" x2="256" y2="136"/><line x1="256" y1="376" x2="256" y2="402"/><line x1="110" y1="256" x2="136" y2="256"/><line x1="376" y1="256" x2="402" y2="256"/></g>
+<line x1="256" y1="256" x2="196" y2="186" stroke="#22305e" stroke-width="24" stroke-linecap="round"/>
+<line x1="256" y1="256" x2="346" y2="176" stroke="#ff5d8f" stroke-width="16" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="18" fill="#22305e"/>
+<text x="400" y="130" font-size="90">⭐</text>
+</svg>
